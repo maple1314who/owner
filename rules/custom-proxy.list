@@ -5,6 +5,8 @@
 #   Ⓜ️ 微软服务 | 🐙 GitHub & 开发 | 🎬 流媒体 | 📺 哔哩哔哩 | 🎮 游戏平台
 # ==============================================================================
 
+host-suffix, jsdelivr.net, 🚀 节点选择
+host-suffix, jsdelivr.com, 🚀 节点选择
 host, api.swiftgram.app, 📲 Telegram
 host, huangguoai.com, 📲 Telegram
 host, p1.rbhfjirr.cc, 🎬 流媒体
