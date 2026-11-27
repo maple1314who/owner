@@ -1,0 +1,15 @@
+# ==============================================================================
+# 个人自定义直连规则（上传到你自己的 GitHub 仓库维护）
+# 对应 Quantumult X 策略组：🎯 全球直连
+# 语法参考：
+#   host, example.com, 🎯 全球直连
+#   host-suffix, example.com, 🎯 全球直连
+#   host-keyword, example, 🎯 全球直连
+#   ip-cidr, 1.2.3.4/32, 🎯 全球直连, no-resolve
+# ==============================================================================
+
+host, aimaple.bond, 🎯 全球直连
+host, payfree.dpdns.org, 🎯 全球直连
+host, yn7ux.ooat88.com, 🎯 全球直连
+host-suffix, hgyule.cn, 🎯 全球直连
+ip-cidr, 43.142.109.185/32, 🎯 全球直连, no-resolve

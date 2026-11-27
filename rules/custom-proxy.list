@@ -1,0 +1,11 @@
+# ==============================================================================
+# 个人自定义代理/电报/流媒体补充规则（上传到你自己的 GitHub 仓库维护）
+# 注意：本文件在 [filter_remote] 中不启用 force-policy，请每行显式写明目标策略组：
+#   🚀 节点选择 | 🔍 Google | 📹 YouTube | 🎵 YouTube Music | 📲 Telegram
+#   Ⓜ️ 微软服务 | 🐙 GitHub & 开发 | 🎬 流媒体 | 📺 哔哩哔哩 | 🎮 游戏平台
+# ==============================================================================
+
+host, api.swiftgram.app, 📲 Telegram
+host, huangguoai.com, 📲 Telegram
+host, p1.rbhfjirr.cc, 🎬 流媒体
+host, aixc6688.cc, 🎬 流媒体

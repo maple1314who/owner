@@ -1,0 +1,10 @@
+# ==============================================================================
+# 个人自定义 AI 补充规则（仅填上游 VPSDance/ai-proxy-rules 未覆盖的域名）
+# 注意：本文件在 [filter_remote] 中不启用 force-policy，请每行显式写明目标策略组：
+#   🤖 OpenAI | 🧠 Claude | ✨ Gemini | ✖️ Grok | 💬 其他 AI
+# ==============================================================================
+
+host-suffix, workbuddy.ai, 💬 其他 AI
+host, aicode.googleapis.com, ✨ Gemini
+host, daily-cloudcode-pa.googleapis.com, ✨ Gemini
+host, api.revenuecat.com, 💬 其他 AI

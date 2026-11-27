@@ -1,0 +1,116 @@
+{
+  "id": "maple.qx.ai.purity",
+  "name": "AI 纯净度自动优选",
+  "author": "@maple",
+  "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png",
+  "repo": "https://github.com/maple1314who/owner",
+  "apps": [
+    {
+      "id": "ai_purity_select",
+      "name": "🧪 AI 纯净度优选",
+      "keys": [
+        "ai_purity_target_policy",
+        "ai_purity_primary_pool",
+        "ai_purity_fallback_pool",
+        "ai_purity_blocked_countries",
+        "ai_purity_min_score",
+        "ai_purity_primary_limit",
+        "ai_purity_fallback_limit",
+        "ai_purity_ipapi_key",
+        "ai_purity_notify_mode",
+        "ai_purity_last_node",
+        "ai_purity_last_source",
+        "ai_purity_last_summary",
+        "ai_purity_last_report"
+      ],
+      "settings": [
+        {
+          "id": "ai_purity_target_policy",
+          "name": "目标切换策略组",
+          "val": "🧪 AI 纯净优选",
+          "type": "text",
+          "desc": "脚本最终切换的 static 策略组名，必须与 QX [policy] 中一致"
+        },
+        {
+          "id": "ai_purity_primary_pool",
+          "name": "优先候选池（纯净家宽）",
+          "val": "🏡 家宽-全部节点",
+          "type": "text",
+          "desc": "优先从此策略组筛选纯净度最高的可用节点"
+        },
+        {
+          "id": "ai_purity_fallback_pool",
+          "name": "降级备选池（普通机场）",
+          "val": "✈️ 机场-AI备选",
+          "type": "text",
+          "desc": "当纯净家宽全挂、全受限或均不达标时，自动降级从此组优选"
+        },
+        {
+          "id": "ai_purity_blocked_countries",
+          "name": "排除的国家/地区代码",
+          "val": "HK,MO,CN,RU,BY,KP,IR,SY,CU",
+          "type": "text",
+          "desc": "按出口 IP 真实两位国家码过滤，逗号分隔（默认排除港/澳/中/俄等 Gemini & OpenAI 不可用地区）"
+        },
+        {
+          "id": "ai_purity_min_score",
+          "name": "纯净度及格线 (0-100)",
+          "val": 60,
+          "type": "number",
+          "desc": "原生家宽通常 95-100，干净机房约 65，代理/VPN 标记约 20-55。默认 60（想要严格仅限原生 ISP 可调至 80）"
+        },
+        {
+          "id": "ai_purity_primary_limit",
+          "name": "家宽最大探测节点数",
+          "val": 10,
+          "type": "number",
+          "desc": "延迟测活后最多取前 N 个家宽节点查纯净度"
+        },
+        {
+          "id": "ai_purity_fallback_limit",
+          "name": "降级备选最大探测数",
+          "val": 6,
+          "type": "number",
+          "desc": "仅在家宽全不可用触发降级时，从机场备选池取延迟前 N 个节点查纯净度"
+        },
+        {
+          "id": "ai_purity_ipapi_key",
+          "name": "ipapi.is API Key（可选）",
+          "val": "",
+          "type": "text",
+          "desc": "留空默认用免 Key 的 ip-api.com；填入 ipapi.is 免费 Key（1000次/天）后自动升级欺诈分/VPN/Tor 深度检测"
+        },
+        {
+          "id": "ai_purity_notify_mode",
+          "name": "通知模式",
+          "val": "change",
+          "type": "text",
+          "desc": "填 change（仅切节点或降级时通知，推荐）、always（每次运行都通知）或 silent（静默不通知）"
+        },
+        {
+          "id": "ai_purity_last_summary",
+          "name": "最近一次优选摘要（只读）",
+          "val": "尚未运行",
+          "type": "text",
+          "desc": "脚本运行后自动更新，展示当前命中来源、节点、纯净度与延迟"
+        },
+        {
+          "id": "ai_purity_last_report",
+          "name": "最近一次打分榜单（只读）",
+          "val": "尚未运行，请在 Quantumult X 定时任务中手动运行一次或等待定时触发。",
+          "type": "textarea",
+          "autoGrow": true,
+          "rows": 8,
+          "desc": "展示家宽池与备选池各节点的详细纯净度分数、出口 IP、地区与延迟"
+        }
+      ],
+      "author": "@maple",
+      "repo": "https://github.com/maple1314who/owner",
+      "script": "https://raw.githubusercontent.com/maple1314who/owner/main/scripts/ai-purity-select.js",
+      "icons": [
+        "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png",
+        "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png"
+      ]
+    }
+  ]
+}
