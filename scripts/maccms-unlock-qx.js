@@ -6,7 +6,6 @@
 hostname = thdh.cc, *.thdh.cc, thdh.net, *.thdh.net
 */
 
-
 let body = $response.body;
 
 if (body) {
@@ -576,9 +575,9 @@ if (body) {
 </script>`;
 
     if (/<\/head>/i.test(body)) {
-      body = body.replace(/<\/head>/i, injectScript + '\n</head>');
+      body = body.replace(/<\/head>/i, () => injectScript + '\n</head>');
     } else if (/<\/body>/i.test(body)) {
-      body = body.replace(/<\/body>/i, injectScript + '\n</body>');
+      body = body.replace(/<\/body>/i, () => injectScript + '\n</body>');
     } else {
       body = injectScript + body;
     }
