@@ -1,6 +1,6 @@
 /*
 [rewrite_local]
-^https?:\/\/([^\/]+\.)?thdh\.(cc|net)\/(index\.php\/)?vod\/(play|detail)\/ url script-response-body https://raw.githubusercontent.com/maple1314who/owner/main/scripts/maccms-unlock-qx.js
+^https?:\/\/([^\/]+\.)?thdh\.(cc|net)\/ url script-response-body https://raw.githubusercontent.com/maple1314who/owner/main/scripts/maccms-unlock-qx.js
 
 [mitm]
 hostname = thdh.cc, *.thdh.cc, thdh.net, *.thdh.net
@@ -24,6 +24,8 @@ if (body) {
   const GATE_TEXT = '您没有权限访问';
   const ORIGIN = location.origin;
   const CACHE_PREFIX = 'mmu:m3u8:';
+  const COVER_PREFIX = 'mmu:cover:';
+  const HOSTS_KEY = 'mmu:hosts';
 
   /* ============ 1. 拆掉 3 秒自动跳转 ============ */
 
@@ -53,7 +55,7 @@ if (body) {
     const p = location.pathname;
     if (/\\/vod\\/play\\//.test(p)) return 'play';
     if (/\\/vod\\/detail\\//.test(p)) return 'detail';
-    return null;
+    return 'list';
   }
 
   function postId() {
@@ -66,7 +68,7 @@ if (body) {
       (document.body && document.body.textContent.indexOf(GATE_TEXT) !== -1);
   }
 
-  /* ============ 3. 取本贴主封面 ============ */
+  /* ============ 3. 封面与镜像主机采集 ============ */
 
   const IMG_ATTRS = ['data-original', 'data-src', 'data-echo', 'src'];
   const LOCAL_ASSET = /\\/(upload|mxtheme|static|wp-content)\\//i;
@@ -80,6 +82,7 @@ if (body) {
   ];
 
   function imgUrl(img, baseUrl) {
+    if (!img) return null;
     for (const a of IMG_ATTRS) {
       const v = img.getAttribute(a);
       if (!v || !/^https?:\\/\\//i.test(v)) continue;
@@ -102,11 +105,9 @@ if (body) {
   function pickHosts(doc, baseUrl) {
     const hosts = [];
     doc.querySelectorAll('img').forEach((img) => {
-      for (const a of IMG_ATTRS) {
-        const v = img.getAttribute(a);
-        if (!v || !/^https?:\\/\\//i.test(v)) continue;
-        if (LOCAL_ASSET.test(v) || !IS_IMAGE.test(v)) continue;
-        try { hosts.push(new URL(abs(v, baseUrl)).host); break; } catch (e) {}
+      const u = imgUrl(img, baseUrl);
+      if (u) {
+        try { hosts.push(new URL(u).host); } catch (e) {}
       }
     });
     return uniq(hosts);
@@ -116,6 +117,61 @@ if (body) {
     const u = new URL(cover);
     const path = u.pathname.replace(/[^/]*$/, '');
     return { host: u.host, scheme: u.protocol, path };
+  }
+
+  /* ---- 列表页缓存封面 & 镜像主机 ---- */
+
+  function saveHosts(newHosts) {
+    if (!newHosts || !newHosts.length) return;
+    try {
+      const old = JSON.parse(localStorage.getItem(HOSTS_KEY) || '[]');
+      const merged = uniq([...newHosts, ...old]).slice(0, 30);
+      localStorage.setItem(HOSTS_KEY, JSON.stringify(merged));
+    } catch (e) {}
+  }
+
+  function loadSavedHosts() {
+    try {
+      return JSON.parse(localStorage.getItem(HOSTS_KEY) || '[]');
+    } catch (e) { return []; }
+  }
+
+  function saveCover(id, cover, title) {
+    if (!id || !cover) return;
+    try {
+      localStorage.setItem(COVER_PREFIX + id, JSON.stringify({ cover, title: title || '' }));
+    } catch (e) {}
+  }
+
+  function loadSavedCover(id) {
+    try {
+      const raw = localStorage.getItem(COVER_PREFIX + id);
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      return o && o.cover ? o : null;
+    } catch (e) { return null; }
+  }
+
+  function harvestListCovers() {
+    const hosts = pickHosts(document, location.href);
+    saveHosts(hosts);
+
+    const links = document.querySelectorAll('a[href*="/vod/"]');
+    links.forEach((a) => {
+      const href = a.getAttribute('href') || '';
+      const m = href.match(/\\/vod\\/(?:play|detail)\\/id\\/(\\d+)/);
+      if (!m) return;
+      const id = m[1];
+      let img = a.querySelector('img');
+      if (!img) {
+        const card = a.closest('.module-item, .module-card-item, .vodlist_item, li, .item');
+        if (card) img = card.querySelector('img');
+      }
+      const cover = imgUrl(img, location.href);
+      if (!cover) return;
+      const title = (a.getAttribute('title') || (img && img.getAttribute('alt')) || a.textContent || '').trim();
+      saveCover(id, cover, title);
+    });
   }
 
   /* ============ 4. 解析 m3u8 ============ */
@@ -228,41 +284,61 @@ if (body) {
       return r;
     }
 
-    step('读取详情页…');
-    let detail = null;
-    try {
-      detail = await coversFromDetail(id);
-    } catch (e) {
-      warn(e.message);
-      return { error: e.message };
+    let coverUrl = null;
+    let title = '';
+    let extraHosts = loadSavedHosts();
+    let detailUrl = ORIGIN + '/index.php/vod/detail/id/' + id + '.html';
+    let sourceTag = '主封面';
+
+    const saved = loadSavedCover(id);
+    if (saved && saved.cover) {
+      coverUrl = saved.cover;
+      title = saved.title || '';
+      sourceTag = '列表页缓存封面';
+      step('命中列表页缓存封面，跳过详情页…');
+    } else {
+      step('读取详情页…');
+      try {
+        const detail = await coversFromDetail(id);
+        if (detail.poster) {
+          coverUrl = detail.poster.cover;
+          title = detail.title;
+          extraHosts = uniq([...detail.hosts, ...extraHosts]);
+          saveHosts(detail.hosts);
+        } else {
+          return {
+            error: '详情页没找到主贴封面（请先从首页/列表页点进来）',
+            detail: detailUrl
+          };
+        }
+      } catch (e) {
+        warn(e.message);
+        return {
+          error: e.message + '（请先退回首页/分类列表页刷新一下，再点进本视频）',
+          detail: detailUrl
+        };
+      }
     }
 
-    if (!detail.poster) {
-      return {
-        error: '详情页没找到主贴封面（模板结构变了，或封面被换到 /upload/）',
-        detail: detail.url
-      };
-    }
-
-    const { host, scheme, path } = splitCover(detail.poster.cover);
-    const hosts = uniq([host, ...detail.hosts]);
-    step('主贴封面 ' + host + path + '，镜像主机 ' + hosts.length + ' 个');
+    const { host, scheme, path } = splitCover(coverUrl);
+    const hosts = uniq([host, ...extraHosts]);
+    step(sourceTag + ' ' + host + path + '，镜像主机 ' + hosts.length + ' 个');
 
     const hit = await resolveMedia(scheme, path, hosts, step);
     if (hit.error) {
       return {
-        error: '主贴目录「' + path + '」在 ' + hosts.length + ' 个主机上都没找到 m3u8',
+        error: '目录「' + path + '」在 ' + hosts.length + ' 个主机上都没找到 m3u8',
         tried: hit.tried,
-        detail: detail.url,
-        cover: detail.poster.cover
+        detail: detailUrl,
+        cover: coverUrl
       };
     }
 
     const r = {
       url: hit.url,
-      via: '主封面 ' + host + path + ' → 镜像 ' + new URL(hit.url).host,
-      title: detail.title,
-      cover: detail.poster.cover,
+      via: sourceTag + ' ' + host + path + ' → 镜像 ' + new URL(hit.url).host,
+      title: title,
+      cover: coverUrl,
       master: hit.text
     };
     cacheSet(id, r);
@@ -467,17 +543,6 @@ if (body) {
           lines.push(result.tried.slice(0, 4).join('\\n'));
         }
         setMeta(lines.join('\\n'), true);
-        if (result && result.detail) {
-          const a = document.createElement('a');
-          a.className = 'mmu-btn';
-          a.href = result.detail;
-          a.target = '_blank';
-          a.rel = 'noreferrer';
-          a.textContent = '打开详情页';
-          a.style.marginTop = '8px';
-          metaEl.appendChild(document.createElement('br'));
-          metaEl.appendChild(a);
-        }
         return;
       }
 
@@ -520,22 +585,20 @@ if (body) {
 
   /* ============ 7. 注入 ============ */
 
-  async function onPlayPage() {
-    if (!isGatedPage()) {
-      log('不是拦截页，跳过');
-      return;
-    }
+  async function onGatedPlayOrDetail() {
+    if (!isGatedPage()) return false;
     freezeJump();
     const id = postId();
-    if (!id) return;
+    if (!id) return true;
     const jump = document.querySelector('.mx-mac_msg_jump');
     const host = (jump && jump.closest('.content')) ||
       document.querySelector('.main .content') ||
       document.querySelector('.main') ||
       document.querySelector('body > div');
-    if (!host) return;
+    if (!host) return true;
     const wrap = buildPlayer(host, id);
     await wire(wrap, id);
+    return true;
   }
 
   function onDetailPage() {
@@ -560,10 +623,15 @@ if (body) {
     bar.appendChild(btn);
   }
 
-  function boot() {
+  async function boot() {
     const kind = pageKind();
-    if (kind === 'play') onPlayPage();
-    else if (kind === 'detail') onDetailPage();
+    harvestListCovers();
+    if (kind === 'play') {
+      await onGatedPlayOrDetail();
+    } else if (kind === 'detail') {
+      const handled = await onGatedPlayOrDetail();
+      if (!handled) onDetailPage();
+    }
   }
 
   if (document.readyState === 'loading') {
