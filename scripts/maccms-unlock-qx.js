@@ -25,6 +25,8 @@ if (body) {
   const GATE_TEXT = '您没有' + '权限访问';
   const ORIGIN = location.origin;
   const CACHE_PREFIX = 'mmu:m3u8:';
+  // 自动跳过片头秒数（设为 31 即跳过前 30 秒，从第 31 秒开始播放）
+  const SKIP_SECONDS = 31;
 
   /* ============ 1. 拆掉 3 秒自动跳转 ============ */
 
@@ -490,8 +492,20 @@ if (body) {
       setMeta(result.via + '\\n' + result.url);
       setMask('正在加载播放列表…');
 
+      let skippedIntro = false;
+      const skipIntroOnce = () => {
+        if (skippedIntro || SKIP_SECONDS <= 0) return;
+        if (isFinite(video.duration) && video.duration > SKIP_SECONDS) {
+          if (video.currentTime < SKIP_SECONDS - 1) {
+            try { video.currentTime = SKIP_SECONDS; } catch (e) {}
+          }
+          if (video.currentTime >= SKIP_SECONDS - 1) skippedIntro = true;
+        }
+      };
+
       video.addEventListener('loadedmetadata', () => {
         setMask(null);
+        skipIntroOnce();
         const w = video.videoWidth || 0;
         const h = video.videoHeight || 0;
         const d = isFinite(video.duration) && video.duration > 0
@@ -501,6 +515,12 @@ if (body) {
         if (w && h) bits.push(w + '×' + h);
         bits.push(d);
         setMeta(result.via + ' · ' + bits.join(' · ') + '\\n' + result.url);
+      }, { once: true });
+
+      // 兼容 iOS Safari 原生 HLS：部分情况下需等真正起播时跳转才生效
+      video.addEventListener('playing', () => {
+        skipIntroOnce();
+        skippedIntro = true;
       }, { once: true });
 
       video.addEventListener('error', () => {
