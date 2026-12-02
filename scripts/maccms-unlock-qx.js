@@ -3,7 +3,7 @@ MacCMS 会员拦截页直连播放 (Quantumult X 单文件版)
 使用方法：将下方 url 后的链接替换为你自己仓库中本文件的 Raw 链接，然后直接在 QX 重写引用中订阅本文件即可。
 
 [rewrite_local]
-^https?:\/\/([^\/]+\.)?thdh\.(cc|net)\/(index\.php\/)?vod\/(play|detail)\/ url script-response-body https://raw.githubusercontent.com/你的用户名/你的仓库名/main/maccms-unlock-qx.js
+^https?:\/\/([^\/]+\.)?thdh\.(cc|net)\/(index\.php\/)?vod\/(play|detail)\/ url script-response-body https://raw.githubusercontent.com/maple1314who/owner/main/scripts/maccms-unlock-qx.js
 
 [mitm]
 hostname = thdh.cc, *.thdh.cc, thdh.net, *.thdh.net
