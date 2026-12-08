@@ -1,0 +1,30 @@
+# ==============================================================================
+# 个人 TikTok 补充与防误杀规则（托管于 maple1314who/owner，位于广告拦截之前）
+# 对应 Quantumult X 策略组：🎶 TikTok（已自动排除香港/中国大陆/俄罗斯节点）
+# 作用：
+#   1. 放行被上游 Advertising.list 误杀的 TikTok 风控/长连接核心域名（防转圈/无法登录）
+#   2. 补充上游 blackmatrix7/TikTok.list 未覆盖及被 ChinaMax.list 误直连的海外域名
+# ==============================================================================
+
+# --- 1. 防止 Advertising.list 误杀的 TikTok 核心服务（风控 SDK 与长连接） ---
+host-suffix, frontier.musical.ly, 🎶 TikTok
+host-suffix, mssdk-sg.byteoversea.com, 🎶 TikTok
+host-suffix, mssdk-va.byteoversea.com, 🎶 TikTok
+host-suffix, mssdk.tiktokw.us, 🎶 TikTok
+host-suffix, ug-sg.byteoversea.com, 🎶 TikTok
+host-suffix, mon-sg.byteintlapi.com, 🎶 TikTok
+
+# --- 2. 补充海外 Web / 欧区 / 美区 / ROW 域名（防漏分流或被 ChinaMax 误直连） ---
+host-suffix, ttwstatic.com, 🎶 TikTok
+host-suffix, byteintl.net, 🎶 TikTok
+host-suffix, ibytedapm.com, 🎶 TikTok
+host-suffix, byteeffecttos-g.com, 🎶 TikTok
+host-suffix, pitaya-clientai.com, 🎶 TikTok
+host-suffix, tiktok.us, 🎶 TikTok
+host-suffix, tiktokcdn-eu.com, 🎶 TikTok
+host-suffix, tiktokv.eu, 🎶 TikTok
+host-suffix, tiktokw.eu, 🎶 TikTok
+host-suffix, tiktokeu-cdn.com, 🎶 TikTok
+host-suffix, tiktokrow-cdn.com, 🎶 TikTok
+host-suffix, tiktok-row.net, 🎶 TikTok
+host-suffix, tiktoknewaccount.com, 🎶 TikTok

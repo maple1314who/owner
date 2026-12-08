@@ -7,6 +7,7 @@
 - `rules/custom-direct.list` — 个人直连域名 / IP
 - `rules/custom-ai.list` — 个人 AI 补充规则（每行显式指定目标策略组）
 - `rules/custom-proxy.list` — 个人代理 / Telegram / 流媒体补充规则
+- `rules/custom-tiktok.list` — TikTok 防广告误杀与海外域名补充规则（绑定 `🎶 TikTok`，排在广告拦截前）
 - `rules/custom-reject.list` — 个人自定义广告/跟踪拦截规则
 - `scripts/ai-purity-select.js` — AI 节点纯净度自动优选脚本（优先纯净家宽，自动排除港/澳/中/俄等受限地区，家宽全挂自动降级机场备选池；支持 `event-interaction` 单节点点检）
 - `boxjs/ai-purity.boxjs.json` — BoxJS 可视化参数面板与打分榜单订阅
