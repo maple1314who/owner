@@ -8,7 +8,7 @@
 #   ip-cidr, 1.2.3.4/32, 🎯 全球直连, no-resolve
 # ==============================================================================
 
-host, aimaple.bond, 🎯 全球直连
+host-suffix, aimaple.bond, 🎯 全球直连
 host, payfree.dpdns.org, 🎯 全球直连
 host, yn7ux.ooat88.com, 🎯 全球直连
 host-suffix, hgyule.cn, 🎯 全球直连
