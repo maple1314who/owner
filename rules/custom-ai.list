@@ -1,10 +1,31 @@
 # ==============================================================================
-# 个人自定义 AI 补充规则（仅填上游 VPSDance/ai-proxy-rules 未覆盖的域名）
+# 个人自定义 AI 补充与覆盖规则
 # 注意：本文件在 [filter_remote] 中不启用 force-policy，请每行显式写明目标策略组：
 #   🤖 OpenAI | 🧠 Claude | ✨ Gemini | ✖️ Grok | 💬 其他 AI
 # ==============================================================================
 
 host-suffix, workbuddy.ai, 💬 其他 AI
-host, aicode.googleapis.com, ✨ Gemini
-host, daily-cloudcode-pa.googleapis.com, ✨ Gemini
 host, api.revenuecat.com, 💬 其他 AI
+
+# Antigravity 产品域名及 API（产品域名沿用 VPSDance 的域名范围）。
+host-suffix, antigravity.google, ✨ Gemini
+host-suffix, antigravity.google.com, ✨ Gemini
+host-suffix, antigravity-unleash.goog, ✨ Gemini
+host, antigravity.googleapis.com, ✨ Gemini
+host, antigravity-pa.googleapis.com, ✨ Gemini
+host, aicode.googleapis.com, ✨ Gemini
+host, cloudcode-pa.googleapis.com, ✨ Gemini
+host, daily-cloudcode-pa.googleapis.com, ✨ Gemini
+
+# Antigravity 企业版专用 Business AI Code API，以及 App / CLI 的专用更新端点。
+host, businessaicode.googleapis.com, ✨ Gemini
+host, businessaicode.us.rep.googleapis.com, ✨ Gemini
+host, businessaicode.eu.rep.googleapis.com, ✨ Gemini
+host, businessaicode.mtls.googleapis.com, ✨ Gemini
+host, antigravity-hub-auto-updater-974169037036.us-central1.run.app, ✨ Gemini
+host, antigravity-cli-auto-updater-974169037036.us-central1.run.app, ✨ Gemini
+
+# 共享的 Google 登录和 Play API：其他应用访问这些精确域名也会走 Gemini。
+host, accounts.google.com, ✨ Gemini
+host, oauth2.googleapis.com, ✨ Gemini
+host, play.googleapis.com, ✨ Gemini
